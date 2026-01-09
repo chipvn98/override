@@ -13,9 +13,10 @@ package tb_pkg;
     endfunction
 
     task body();
-      my_item it = my_item::type_id::create("it");
-      it.data = 8'hAA;
+      my_item it;
+      it = my_item::type_id::create("it");
       start_item(it);
+      it.data = 8'hAA;
       finish_item(it);
       `uvm_info("BASE_SEQ", "Send AA", UVM_LOW)
     endtask
@@ -30,9 +31,10 @@ package tb_pkg;
     endfunction
 
     task body();
-      my_item it = my_item::type_id::create("it");
-      it.data = 8'h55;
+      my_item it;
+      it = my_item::type_id::create("it");
       start_item(it);
+      it.data = 8'h55;
       finish_item(it);
       `uvm_info("DERIVED_SEQ", "Send 55 (override)", UVM_LOW)
     endtask
@@ -41,6 +43,7 @@ package tb_pkg;
   // ---------------- Environment ----------------
   class my_env extends uvm_env;
     `uvm_component_utils(my_env)
+
     my_agent agent;
 
     function new(string name, uvm_component parent);
@@ -55,6 +58,7 @@ package tb_pkg;
   // ---------------- Base test ----------------
   class test_base extends uvm_test;
     `uvm_component_utils(test_base)
+
     my_env env;
 
     function new(string name, uvm_component parent);
@@ -74,20 +78,38 @@ package tb_pkg;
     endtask
   endclass
 
-  // ---------------- Override test ----------------
-  class test_override extends test_base;
-    `uvm_component_utils(test_override)
+//  // ---------------- Override test (INSTANCE OVERRIDE – CHUẨN) ----------------
+//  class test_override extends test_base;
+//    `uvm_component_utils(test_override)
+//
+//    function new(string name, uvm_component parent);
+//      super.new(name,parent);
+//    endfunction
+//
+//    function void build_phase(uvm_phase phase);
+//      base_sequence::type_id::set_inst_override(
+//        derived_sequence::get_type(),
+//        "env.agent.seqr.*"
+//      );
+//      super.build_phase(phase);
+//    endfunction
+//  endclass
 
-    function new(string name, uvm_component parent);
-      super.new(name,parent);
-    endfunction
+  	class test_override extends test_base;
+  	  `uvm_component_utils(test_override)
+  	
+  	  function new(string name, uvm_component parent);
+  	    super.new(name,parent);
+  	  endfunction
+  	
+  	  function void build_phase(uvm_phase phase);
+  	    // GLOBAL override cho sequence (ĐÚNG cho sequence)
+  	    base_sequence::type_id::set_type_override(
+  	      derived_sequence::get_type()
+  	    );
+  	    super.build_phase(phase);
+  	  endfunction
+  	endclass
 
-    function void build_phase(uvm_phase phase);
-      base_sequence::type_id::set_type_override(
-        derived_sequence::get_type()
-      );
-      super.build_phase(phase);
-    endfunction
-  endclass
 
 endpackage

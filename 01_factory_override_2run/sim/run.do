@@ -2,7 +2,6 @@ vlib work
 vmap work work
 
 vlog -sv +incdir+../tb \
-    ../tb/agent.sv \
     ../tb/tb_pkg.sv \
     ../tb/top.sv
 
